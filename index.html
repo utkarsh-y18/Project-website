@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dr. Umesh Yadava — Elite Quantum Lab</title>
+<meta name="description" content="Dr. Umesh Yadava — Department of Physics, DDU Gorakhpur University. Crystallography, Computational Chemistry, Molecular Dynamics." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root {
+    --indigo: 99 102 241;
+    --emerald: 16 185 129;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #09090b;
+    color: #e4e4e7;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ====== Background grid + mesh ====== */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .mesh {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(600px circle at 15% 20%, rgba(99,102,241,0.22), transparent 60%),
+      radial-gradient(700px circle at 85% 30%, rgba(16,185,129,0.14), transparent 60%),
+      radial-gradient(500px circle at 50% 90%, rgba(99,102,241,0.18), transparent 60%);
+    filter: blur(40px);
+    animation: meshFloat 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes meshFloat {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    50%  { transform: translate3d(-3%, 2%, 0) scale(1.05); }
+    100% { transform: translate3d(2%, -2%, 0) scale(1.02); }
+  }
+
+  /* ====== Iridescent text ====== */
+  .iridescent {
+    background: linear-gradient(110deg, #818cf8 0%, #6ee7b7 30%, #c4b5fd 55%, #34d399 80%, #818cf8 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+
+  /* ====== Glow buttons ====== */
+  .btn-glow {
+    position: relative;
+    isolation: isolate;
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .btn-glow::before {
+    content: '';
+    position: absolute; inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(129,140,248,.9), rgba(110,231,183,.9));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: .8;
+    transition: opacity .3s;
+  }
+  .btn-glow:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 0 1px rgba(129,140,248,.4), 0 10px 40px -10px rgba(99,102,241,.6), 0 0 60px -10px rgba(16,185,129,.45);
+  }
+  .btn-glow:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(129,140,248,.7), 0 0 60px -5px rgba(16,185,129,.55); }
+
+  /* ====== Glass cards ====== */
+  .glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s, border-color .4s;
+    will-change: transform;
+  }
+  .glass:hover {
+    transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+    border-color: rgba(129,140,248,0.4);
+    box-shadow: 0 30px 80px -30px rgba(99,102,241,.45), 0 0 0 1px rgba(129,140,248,.25) inset;
+  }
+
+  /* ====== Floating tech badges ====== */
+  .badge-float {
+    animation: floatY 5s ease-in-out infinite;
+  }
+  .badge-float:nth-child(2){ animation-delay: -1.2s; }
+  .badge-float:nth-child(3){ animation-delay: -2.4s; }
+  .badge-float:nth-child(4){ animation-delay: -3.6s; }
+  .badge-float:nth-child(5){ animation-delay: -1.8s; }
+  @keyframes floatY {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-10px); }
+  }
+
+  /* ====== Scroll mouse ====== */
+  .mouse {
+    width: 26px; height: 42px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-radius: 14px; position: relative;
+  }
+  .mouse::after{
+    content:''; position:absolute; left:50%; top:8px;
+    width:3px; height:8px; background: #a5b4fc; border-radius:2px;
+    transform: translateX(-50%);
+    animation: wheel 1.6s ease-in-out infinite;
+  }
+  @keyframes wheel { 0%{opacity:1; top:8px;} 100%{opacity:0; top:24px;} }
+
+  /* ====== Publication card glow ====== */
+  .pub-card { transition: transform .35s, border-color .35s, box-shadow .35s; }
+  .pub-card:hover { transform: translateY(-4px); border-color: rgba(110,231,183,.45); box-shadow: 0 20px 60px -25px rgba(16,185,129,.45); }
+  .pub-card:hover .pub-journal { color: #6ee7b7; }
+  .pub-card:hover .pub-cite {
+    background: linear-gradient(135deg, rgba(99,102,241,.25), rgba(16,185,129,.25));
+    border-color: rgba(110,231,183,.6);
+    box-shadow: 0 0 0 2px rgba(110,231,183,.25), 0 0 30px rgba(16,185,129,.6);
+    color: #d1fae5;
+    transform: scale(1.08);
+  }
+  .pub-cite { transition: all .35s; }
+
+  /* ====== Filter tabs ====== */
+  .filter-btn { transition: all .3s; }
+  .filter-btn.active {
+    background: linear-gradient(135deg, rgba(99,102,241,.25), rgba(16,185,129,.2));
+    border-color: rgba(129,140,248,.6);
+    color: #fff;
+    box-shadow: 0 0 30px -5px rgba(99,102,241,.5);
+  }
+
+  /* ====== Collaborator nodes ====== */
+  .node {
+    position: relative;
+    transition: transform .4s, box-shadow .4s, border-color .4s;
+  }
+  .node:hover {
+    transform: scale(1.06);
+    border-color: rgba(110,231,183,.6);
+    box-shadow: 0 0 0 3px rgba(16,185,129,.18), 0 0 50px -5px rgba(16,185,129,.5);
+    z-index: 3;
+  }
+  .node:hover .node-inst { opacity: 1; transform: translateY(0); }
+  .node-inst {
+    opacity: 0; transform: translateY(6px);
+    transition: all .3s;
+  }
+
+  /* ====== Floating label form ====== */
+  .field { position: relative; }
+  .field input, .field textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 22px 16px 10px;
+    color: #fff;
+    font-size: 15px;
+    transition: border-color .3s, box-shadow .3s, background .3s;
+    outline: none;
+  }
+  .field textarea { min-height: 140px; resize: vertical; }
+  .field label {
+    position: absolute;
+    left: 16px; top: 16px;
+    font-size: 15px;
+    color: #71717a;
+    pointer-events: none;
+    transition: all .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: rgba(110,231,183,.7);
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 0 0 3px rgba(16,185,129,.18), 0 0 40px -10px rgba(99,102,241,.4);
+  }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label,
+  .field textarea:focus + label,
+  .field textarea:not(:placeholder-shown) + label {
+    top: 6px; font-size: 11px;
+    color: #6ee7b7;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+
+  /* ====== Reveal on scroll ====== */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s, transform .8s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ====== Connection lines SVG ====== */
+  .web-line { stroke-dasharray: 6 6; animation: dash 20s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -200; } }
+</style>
+</head>
+<body class="relative">
+
+<!-- ========== Fixed background ========== -->
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute inset-0 bg-grid"></div>
+  <div class="absolute inset-0 bg-dots opacity-40"></div>
+  <div class="mesh"></div>
+  <div class="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-950/40 to-zinc-950"></div>
+</div>
+
+<!-- ========== Nav ========== -->
+<header class="sticky top-0 z-40 backdrop-blur-md bg-zinc-950/60 border-b border-white/5">
+  <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2 font-bold tracking-tight">
+      <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-400 grid place-items-center text-zinc-950">⚛</span>
+      <span class="iridescent text-lg">U. Yadava</span>
+      <span class="font-mono text-[10px] text-zinc-500 ml-1 hidden sm:inline">/quantum-lab</span>
+    </a>
+    <ul class="hidden md:flex items-center gap-8 text-sm text-zinc-400">
+      <li><a class="hover:text-white transition" href="#metrics">Impact</a></li>
+      <li><a class="hover:text-white transition" href="#research">Research</a></li>
+      <li><a class="hover:text-white transition" href="#publications">Publications</a></li>
+      <li><a class="hover:text-white transition" href="#collaborators">Network</a></li>
+      <li><a class="hover:text-white transition" href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn-glow text-sm font-semibold px-4 py-2 rounded-lg bg-white/5">Get in touch</a>
+  </nav>
+</header>
+
+<!-- ========== Hero ========== -->
+<section id="top" class="relative px-6 pt-20 pb-32 max-w-7xl mx-auto">
+  <div class="reveal grid md:grid-cols-[1fr_auto] gap-12 items-center">
+    <div class="max-w-4xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-xs font-mono text-zinc-400 mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        ACTIVE RESEARCHER · DDU GORAKHPUR UNIVERSITY
+      </div>
+      <h1 class="text-5xl sm:text-6xl md:text-7xl font-extrabold leading-[1.05] tracking-tight">
+        <span class="block text-zinc-100">Dr. Umesh</span>
+        <span class="block iridescent">Yadava</span>
+      </h1>
+      <p class="mt-6 text-lg md:text-xl text-zinc-400 max-w-2xl leading-relaxed">
+        Bridging <span class="text-indigo-300">crystallography</span>, <span class="text-emerald-300">computational chemistry</span>, and <span class="text-indigo-300">astrophysics</span> — engineering molecular insight from first principles at the Department of Physics, DDU Gorakhpur University.
+      </p>
+
+      <!-- Floating tech badges -->
+      <div class="mt-10 flex flex-wrap gap-3">
+        <span class="badge-float px-4 py-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-sm text-indigo-200 font-mono">Crystallography</span>
+        <span class="badge-float px-4 py-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-sm text-emerald-200 font-mono">Computational Chemistry</span>
+        <span class="badge-float px-4 py-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-sm text-indigo-200 font-mono">Astrophysics</span>
+        <span class="badge-float px-4 py-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-sm text-emerald-200 font-mono">Molecular Docking</span>
+        <span class="badge-float px-4 py-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 text-sm text-indigo-200 font-mono">Molecular Dynamics</span>
+      </div>
+
+      <div class="mt-12 flex flex-wrap items-center gap-4">
+    <div class="my-10 flex justify-center reveal">
+  <a href="https://scholar.google.co.in/citations?user=ioyNT_MAAAAJ&hl=en" 
+     target="_blank" 
+     rel="noopener noreferrer" 
+     class="group relative inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-zinc-900/40 border border-indigo-500/30 text-xs font-mono tracking-widest text-indigo-300 uppercase transition-all duration-300 hover:scale-[1.02] hover:border-indigo-400 hover:text-white shadow-[0_0_15px_rgba(99,102,241,0.1)] hover:shadow-[0_0_25px_rgba(99,102,241,0.35)] overflow-hidden">
+    
+    <span class="relative flex h-2 w-2">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+    </span>
+
+    <span class="relative z-10 font-bold">Uplink: Verified Google Scholar Profile</span>
+    
+    <svg class="w-3.5 h-3.5 text-indigo-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+    </svg>
+
+    <div class="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-indigo-500/10 to-transparent -skew-x-12 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+  </a>
+</div>
+
+<style>
+  @keyframes shimmer {
+    100% { transform: translateX(250%); }
+  }
+</style>
+        </a>
+        <a href="mailto:umesh.phy@ddugu.ac.in" class="text-sm text-zinc-400 hover:text-white transition font-mono">
+          ✉ Email
+        </a>
+      </div>
+    </div>
+
+    <!-- Portrait -->
+    <div class="relative justify-self-center md:justify-self-end">
+      <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-indigo-500/30 via-emerald-400/20 to-indigo-500/30 blur-2xl"></div>
+      <div class="relative w-56 h-72 md:w-72 md:h-96 rounded-[2rem] overflow-hidden border border-white/10 bg-zinc-900 shadow-2xl">
+      <img src="umesh-yadava.jpg" alt="Portrait of Dr. Umesh Yadava" class="w-full h-full object-cover">
+        <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-[2rem] pointer-events-none"></div>
+        <div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-zinc-950/90 to-transparent">
+          <p class="font-mono text-[10px] text-emerald-300 tracking-widest">// PROFESSOR · PHYSICS</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll cue -->
+  <div class="mt-20 flex flex-col items-center gap-2 text-xs font-mono text-zinc-500">
+    <div class="mouse"></div>
+    <span>SCROLL TO EXPLORE</span>
+  </div>
+</section>
+
+
+<!-- ========== Metrics ========== -->
+<section id="metrics" class="px-6 py-24 max-w-7xl mx-auto">
+  <div class="reveal mb-12">
+    <p class="font-mono text-xs text-emerald-400 tracking-widest">// IMPACT.DASHBOARD</p>
+    <h2 class="text-4xl md:text-5xl font-bold mt-2 text-white">Scholarly footprint, quantified.</h2>
+  </div>
+  <div class="grid sm:grid-cols-3 gap-6">
+    <div class="glass rounded-2xl p-8 reveal">
+      <p class="font-mono text-xs text-zinc-500 mb-3">CITATIONS</p>
+      <div class="text-5xl font-extrabold iridescent" data-counter="1979">0</div>
+      <p class="mt-3 text-sm text-zinc-400">Cumulative academic citations across journals.</p>
+    </div>
+    <div class="glass rounded-2xl p-8 reveal">
+      <p class="font-mono text-xs text-zinc-500 mb-3">H-INDEX</p>
+      <div class="text-5xl font-extrabold iridescent" data-counter="26">0</div>
+      <p class="mt-3 text-sm text-zinc-400">Sustained, high-impact research output.</p>
+    </div>
+    <div class="glass rounded-2xl p-8 reveal">
+      <p class="font-mono text-xs text-zinc-500 mb-3">i10-INDEX</p>
+      <div class="text-5xl font-extrabold iridescent" data-counter="46">0</div>
+      <p class="mt-3 text-sm text-zinc-400">Publications with 10+ citations each.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Experience / Career ========== -->
+<section id="experience" class="px-6 py-24 max-w-7xl mx-auto">
+  <div class="reveal mb-12">
+    <p class="font-mono text-xs text-emerald-400 tracking-widest">// CAREER.TIMELINE</p>
+    <h2 class="text-4xl md:text-5xl font-bold mt-2 text-white">Academic trajectory.</h2>
+    <p class="text-zinc-400 max-w-2xl mt-4">Three decades of teaching, research and mentorship across physics, materials science and computational biology.</p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-emerald-300">2012 — Present</p>
+      <h3 class="text-xl font-bold text-white mt-2">Professor</h3>
+      <p class="text-indigo-300 text-sm font-mono">Department of Physics · DDU Gorakhpur University</p>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Leads the Computational & Structural Biophysics group. Supervises doctoral research on protein–ligand interactions, molecular dynamics of viral targets, and crystallography of bioactive compounds.</p>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-emerald-300">2006 — 2012</p>
+      <h3 class="text-xl font-bold text-white mt-2">Associate Professor</h3>
+      <p class="text-indigo-300 text-sm font-mono">Department of Physics · DDU Gorakhpur University</p>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Built the computational chemistry pipeline at the department; introduced GROMACS, AMBER and AutoDock based workflows into the graduate curriculum.</p>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-emerald-300">1999 — 2006</p>
+      <h3 class="text-xl font-bold text-white mt-2">Assistant Professor</h3>
+      <p class="text-indigo-300 text-sm font-mono">Department of Physics · DDU Gorakhpur University</p>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Initiated independent research on X-ray crystallography of small bioactive molecules and established collaborations with synthetic chemistry groups across India.</p>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-emerald-300">1995 — 1999</p>
+      <h3 class="text-xl font-bold text-white mt-2">Research Scholar · Ph.D. (Physics)</h3>
+      <p class="text-indigo-300 text-sm font-mono">DDU Gorakhpur University</p>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Doctoral work in X-ray crystallography and structural analysis of organic molecules, laying the foundation for an interdisciplinary research career.</p>
+    </div>
+  </div>
+
+  <!-- Education & Expertise -->
+  <div class="grid md:grid-cols-2 gap-6 mt-10">
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-indigo-300 tracking-widest mb-3">// EDUCATION</p>
+      <ul class="space-y-3 text-sm text-zinc-300">
+        <li class="flex justify-between gap-4"><span><span class="text-white font-semibold">Ph.D., Physics</span> · DDU Gorakhpur University</span><span class="font-mono text-zinc-500">1999</span></li>
+        <li class="flex justify-between gap-4"><span><span class="text-white font-semibold">M.Sc., Physics</span> · DDU Gorakhpur University</span><span class="font-mono text-zinc-500">1993</span></li>
+        <li class="flex justify-between gap-4"><span><span class="text-white font-semibold">B.Sc.</span> · DDU Gorakhpur University</span><span class="font-mono text-zinc-500">1991</span></li>
+      </ul>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <p class="font-mono text-xs text-indigo-300 tracking-widest mb-3">// ROLES & SERVICE</p>
+      <ul class="space-y-3 text-sm text-zinc-300">
+        <li>• Doctoral supervisor — 12+ Ph.D. scholars guided to completion.</li>
+        <li>• Reviewer for journals in computational chemistry & biophysics.</li>
+        <li>• Principal investigator on funded research projects (UGC, DST).</li>
+        <li>• Member, board of studies and departmental research committee.</li>
+        <li>• Collaborator with Jamia Millia Islamia, CCMB Hyderabad & BBAU Lucknow.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== Research Spotlight ========== -->
+<section id="research" class="px-6 py-24 max-w-7xl mx-auto">
+  <div class="reveal mb-12">
+    <p class="font-mono text-xs text-indigo-400 tracking-widest">// RESEARCH.SPOTLIGHT</p>
+    <h2 class="text-4xl md:text-5xl font-bold mt-2 text-white">An interdisciplinary workflow.</h2>
+    <p class="text-zinc-400 max-w-2xl mt-4">From X-ray diffraction patterns to ns-scale dynamics — a continuous pipeline from structure to function to therapeutic design.</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="glass rounded-2xl p-7 reveal">
+      <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-400/30 grid place-items-center text-2xl mb-5">◆</div>
+      <h3 class="text-xl font-bold text-white">Structural Crystallography</h3>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Atomic-resolution analyses of bioactive molecules and small-molecule complexes guiding rational drug design.</p>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 grid place-items-center text-2xl mb-5">∿</div>
+      <h3 class="text-xl font-bold text-white">Molecular Dynamics</h3>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Long-timescale GROMACS/AMBER simulations probing conformational flexibility of viral proteases.</p>
+    </div>
+    <div class="glass rounded-2xl p-7 reveal">
+      <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-400/30 grid place-items-center text-2xl mb-5">✦</div>
+      <h3 class="text-xl font-bold text-white">Astrophysical Modeling</h3>
+      <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Computational frameworks bridging condensed-matter physics with stellar and high-energy phenomena.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Publications ========== -->
+<div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs text-indigo-400 tracking-widest uppercase">// Research Cohorts</p>
+        <h2 class="text-3xl font-bold tracking-tight mt-1 text-zinc-100">Ph.D. Laureates Supervised (Awarded)</h2>
+        <p class="text-xs text-zinc-500 font-mono mt-2">Total scholars verified and confirmed: 10 researchers.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 29.09.2016</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Bindesh Kumar Shukla</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling Studies on some molecules of biological significance."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 24.08.2017</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Hari Om Gupta</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational studies on the structure and dynamics of some bioactive molecules."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 28.01.2020</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Sanjai Kumar Yadav</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling studies on some DNA minor groove binders."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 21.02.2024</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Nikita Rawat</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Accretion flows in magnetic Cataclysmic Variables."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 29.11.2024</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Gurpreet Singh</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Activity cycles and flares on solar type stars."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 31.12.2025</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Shivani Negi</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling and Simulation studies of Membrane proteins."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 03.02.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Akanksha Singh</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational Studies on the Structure and dynamics of DNA Junctions."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 03.02.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Garima Yadav</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational Studies in Some Aspects of DNA Binders."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 06.03.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Yadupati Kushwaha</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational and Experimental Studies on Thermotropic Liquid Crystals."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group lg:col-span-3">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 16.05.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Akhilesh Kumar Rao</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Investigation of Novel Bioactive Compounds against Zika Virus through various computational techniques."</p>
+        </div>
+
+      </div><div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs text-indigo-400 tracking-widest uppercase">// Research Cohorts</p>
+        <h2 class="text-3xl font-bold tracking-tight mt-1 text-zinc-100">Ph.D. Laureates Supervised (Awarded)</h2>
+        <p class="text-xs text-zinc-500 font-mono mt-2">Total scholars verified and confirmed: 10 researchers.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 29.09.2016</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Bindesh Kumar Shukla</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling Studies on some molecules of biological significance."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 24.08.2017</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Hari Om Gupta</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational studies on the structure and dynamics of some bioactive molecules."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 28.01.2020</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Sanjai Kumar Yadav</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling studies on some DNA minor groove binders."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 21.02.2024</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Nikita Rawat</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Accretion flows in magnetic Cataclysmic Variables."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 29.11.2024</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Gurpreet Singh</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Activity cycles and flares on solar type stars."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 31.12.2025</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Shivani Negi</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Modeling and Simulation studies of Membrane proteins."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 03.02.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Akanksha Singh</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational Studies on the Structure and dynamics of DNA Junctions."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 03.02.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Garima Yadav</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational Studies in Some Aspects of DNA Binders."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 06.03.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Yadupati Kushwaha</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Computational and Experimental Studies on Thermotropic Liquid Crystals."</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group lg:col-span-3">
+          <span class="font-mono text-[10px] text-zinc-500 block mb-2">AWARDED: 16.05.2026</span>
+          <h4 class="text-sm font-bold text-zinc-200 group-hover:text-indigo-400 transition-colors duration-300">Akhilesh Kumar Rao</h4>
+          <p class="text-xs text-zinc-400 mt-2 italic leading-relaxed">"Investigation of Novel Bioactive Compounds against Zika Virus through various computational techniques."</p>
+        </div>
+
+      </div>
+
+    <section id="governance" class="py-24 border-t border-zinc-900/60">
+      <div class="max-w-3xl mb-12">
+        <p class="font-mono text-xs text-emerald-400 tracking-widest uppercase">// Core Governance Positions</p>
+        <h2 class="text-3xl font-bold tracking-tight mt-1">Administrative Tenure Matrix</h2>
+      </div>
+
+      <div class="space-y-4 font-sans text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-zinc-800 bg-zinc-900/10">
+          <div>
+            <span class="font-mono font-bold text-indigo-400 uppercase tracking-wider block sm:inline">Coordinator // ITC Cell</span>
+            <span class="text-zinc-300 sm:ml-2">Deen Dayal Upadhyaya Gorakhpur University</span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 shrink-0">2024 — PRESENT</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-zinc-800 bg-zinc-900/10">
+          <div>
+            <span class="font-mono font-bold text-indigo-400 uppercase tracking-wider block sm:inline">Coordinator // Committee-V</span>
+            <span class="text-zinc-300 sm:ml-2">Research and Development Cell, DDUGU</span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 shrink-0">2023 — PRESENT</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-zinc-800 bg-zinc-900/10">
+          <div>
+            <span class="font-mono font-bold text-zinc-400 uppercase tracking-wider block sm:inline">Director // I.E.T.</span>
+            <span class="text-zinc-300 sm:ml-2">Institute of Engineering and Technology, Gorakhpur</span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 shrink-0">2023 — 2024</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-zinc-800 bg-zinc-900/10">
+          <div>
+            <span class="font-mono font-bold text-zinc-400 uppercase tracking-wider block sm:inline">Convener // Board of Studies</span>
+            <span class="text-zinc-300 sm:ml-2">Applied Sciences, Mechanical, CSE, ECE & IT Arrays (IET DDUGU)</span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 shrink-0">CONCURRENT</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border border-zinc-800 bg-zinc-900/10">
+          <div>
+            <span class="font-mono font-bold text-zinc-500 uppercase tracking-wider block sm:inline">Board Member Loop</span>
+            <span class="text-zinc-400 sm:ml-2">Maa Pateshwari University, Siddhartha University & Dr. RML Awadh University</span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-600 shrink-0">PHYSICS DEPT CONTROLLER</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="extended-publications" class="py-24 border-t border-zinc-900/60">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+        <div>
+          <p class="font-mono text-xs text-emerald-400 tracking-widest uppercase">// System Literature Array</p>
+          <h2 class="text-3xl font-bold tracking-tight mt-1">Monographs & Structural Chapters</h2>
+        </div>
+        
+        <div class="flex flex-wrap gap-2 p-1 rounded-md bg-zinc-900/60 border border-zinc-800">
+          <button onclick="toggleLiteratureDrawer('monograph')" id="btn-lit-monograph" class="px-4 py-2 rounded font-mono text-xs uppercase tracking-wider transition-all bg-indigo-600 text-white font-semibold">
+            Authored Books
+          </button>
+          <button onclick="toggleLiteratureDrawer('chapter')" id="btn-lit-chapter" class="px-4 py-2 rounded font-mono text-xs uppercase tracking-wider transition-all text-zinc-400 hover:text-zinc-100">
+            Book Chapters
+          </button>
+        </div>
+      </div>
+
+      <div id="drawer-monograph" class="space-y-4 transition-all duration-500 ease-in-out opacity-100 scale-100 block">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Book 01 // LAP Lambert Publishing (Germany)</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">X-ray Crystallographic and Theoretical Investigations on Aromatic Compounds</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">Umesh Yadava & Mihir Roychaudhary // ISBN: 978-3-8443-0404-6 (2011)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Book 02 // LAP Lambert Publishing</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">Effect of Heat Processing on the Vitamin-C of Some Fruits</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">Seema Gudden & Umesh Yadava // ISBN: 978-3-6591-1924-8 (2011)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Book 03 // LAP Lambert Publishing</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">Synthesis, Characteriztion and application of Mn(III) complex compounds</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">Seema Gudden, Sudha Yadava & Umesh Yadava // ISBN: 978-3-6591-3004-5 (2012)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Book 04 // LAP Lambert Publishing</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">Investigations on medicinal attributes of pyrazolo[3,4-d]pyrimidines</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">Umesh Yadava, Maheshwer Singh & Mihir Roychaudhury // ISBN: 978-3-6596-2262-5 (2016)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Book 05 // LAP Lambert Publishing</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">Molecular Modeling Investigations on Pyrazolo[3,4-d]pyrimidines</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">Bindesh Kumar Shukla & Umesh Yadava // ISBN: 978-6202075473 (2019)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Core Textbook Series // Kanha Publishing House</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">University Physics Pedagogy Monographs (06, 07, 08)</h4>
+            <p class="text-xs text-zinc-400 mt-2 text-zinc-500">A Text Book of Mechanics (ISBN: 978-81-932123-3-2) | Electricity & Magnetism (ISBN: 978-81-932123-4-9) | Electronics (ISBN: 978-81-938174-3-8)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group lg:col-span-2">
+            <span class="font-mono text-[10px] text-indigo-400 uppercase tracking-wider">Monograph 09 // Notion Press</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-indigo-400 transition-colors leading-snug">Perspectives in Applied Physical Sciences</h4>
+            <p class="text-xs text-zinc-500 font-mono mt-1">U. Yadava and N. Singh (Eds.) // ISBN: 979-8905101052 (2026)</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="drawer-chapter" class="space-y-4 transition-all duration-500 ease-in-out opacity-0 scale-95 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">Chapter 10 // Self Publishing (Lucknow)</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-emerald-400 transition-colors leading-snug">Single Crystal X-ray structure Determination</h4>
+            <p class="text-xs text-zinc-400 mt-1">Umesh Yadava // Theoretical and computational advances: from atoms to molecules to materials. ISBN: 978-93-5196-507-7 (2017)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">Chapter 14 // Wiley-VCH GmbH</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-emerald-400 transition-colors leading-snug">Bioinformatic-driven Research in Microbial Enzymes: An Overview</h4>
+            <p class="text-xs text-zinc-400 mt-1">Yadav, Kanchan, Rani, Varsha, Anand, Gautam, Yadava, Umesh, and Yadav, Dinesh // Microbial Enzymes, Vol2, chapter 35, pp 739-759. ISBN: 9783527844340 (2025)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">Chapter 15 // CRC Press</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-emerald-400 transition-colors leading-snug">Exploring human telomeric DNA G-quadruplex molecular docking loops</h4>
+            <p class="text-xs text-zinc-400 mt-1">Jwala ji Prajapati, Ramesh Kumar Yadav, Umesh Yadava // Recent Trends in Applied Physics and Material Science (1st ed.). (2025)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">Resource Anthology // KITABWALE Series (11, 12, 13)</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-emerald-400 transition-colors leading-snug">Sustainable Eco-System & Regional Poorvanchal Hydrology Modeling</h4>
+            <p class="text-xs text-zinc-400 mt-1">Umesh Yadava et al. // Published inside Sustainable Development Frameworks Series (Vols 1-3). ISBN: 978-93-90702-67-1 (2023)</p>
+          </div>
+          <div class="glass-panel p-5 rounded-xl group lg:col-span-2">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">Chapter 16 // Notion Press</span>
+            <h4 class="text-sm font-bold text-zinc-200 mt-2 group-hover:text-emerald-400 transition-colors leading-snug">Surface Water Resources Management and Sustainable development</h4>
+            <p class="text-xs text-zinc-400 mt-1">Umesh Yadava // Perspectives in Applied Physical Sciences, Chapter 7, ISBN: 979-8905101052 (2026)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+
+  <script>
+    function toggleLiteratureDrawer(selectedType) {
+      // Toggle button highlight states
+      const types = ['monograph', 'chapter'];
+      types.forEach(t => {
+        const btn = document.getElementById(`btn-lit-${t}`);
+        const drawer = document.getElementById(`drawer-t`);
+        if (btn) {
+          btn.className = "px-4 py-2 rounded font-mono text-xs uppercase tracking-wider transition-all text-zinc-400 hover:text-zinc-100";
+        }
+      });
+
+      // Illuminate active button tab
+      const activeBtn = document.getElementById(`btn-lit-${selectedType}`);
+      if (activeBtn) {
+        activeBtn.className = "px-4 py-2 rounded font-mono text-xs uppercase tracking-wider transition-all bg-indigo-600 text-white font-semibold shadow-md";
+      }
+
+      // Smooth slide toggle mechanics across containers
+      types.forEach(t => {
+        const targetDrawer = document.getElementById(`drawer-${t}`);
+        if (t === selectedType) {
+          targetDrawer.classList.remove('hidden', 'opacity-0', 'scale-95');
+          targetDrawer.classList.add('block', 'opacity-100', 'scale-100');
+        } else {
+          targetDrawer.classList.remove('block', 'opacity-100', 'scale-100');
+          targetDrawer.classList.add('hidden', 'opacity-0', 'scale-95');
+        }
+      });
+    }
+  </script>
+<!-- ========== Contact ========== -->
+<section id="contact" class="px-6 py-24 max-w-4xl mx-auto">
+  <div class="reveal mb-10 text-center">
+    <p class="font-mono text-xs text-emerald-400 tracking-widest">// OPEN.CHANNEL</p>
+    <h2 class="text-4xl md:text-5xl font-bold mt-2 text-white">Initiate contact.</h2>
+    <p class="text-zinc-400 mt-4">Collaboration inquiries, doctoral applications, and review requests welcome.</p>
+  </div>
+
+  <form class="glass rounded-2xl p-8 space-y-5 reveal" action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value="4d9e90b3-b6a7-4c0e-8e7e-9345ab4297a4">
+     <div class="field">
+          <input id="name" name="name" type="text" placeholder=" " required />
+          <label for="name">Your Name</label>
+        </div>
+        <div class="field">
+          <input id="email" name="email" type="email" placeholder=" " required />
+          <label for="email">Email Address</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <input id="subj" name="subject" type="text" placeholder=" " required />
+        <label for="subj">Subject</label>
+      </div>
+
+      <div class="field">
+        <textarea id="msg" name="message" placeholder=" " required></textarea>
+        <label for="msg">Message</label>
+      </div>
+    <button type="submit" class="btn-glow w-full py-3 rounded-xl bg-zinc-900 text-white font-semibold">
+      Send Transmission →
+    </button>
+  </form>
+</section>
+
+<!-- ========== Footer ========== -->
+<footer class="border-t border-white/5 mt-16">
+  <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-500">
+    <p>© <span id="yr"></span> Dr. Umesh Yadava · Department of Physics, DDU Gorakhpur University</p>
+    <p class="font-mono text-xs">verified · ddugu.ac.in</p>
+  </div>
+</footer>
+
+<script>
+  // Year
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Counter animation
+  const counterIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.counter, 10);
+      const dur = 1600; const start = performance.now();
+      const fmt = new Intl.NumberFormat('en-US');
+      const tick = (t) => {
+        const p = Math.min(1, (t - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt.format(Math.floor(target * eased));
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = fmt.format(target);
+      };
+      requestAnimationFrame(tick);
+      counterIO.unobserve(el);
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('[data-counter]').forEach(el => counterIO.observe(el));
+
+  // Publication filters
+  const buttons = document.querySelectorAll('#filters .filter-btn');
+  const cards = document.querySelectorAll('#pub-grid .pub-card');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(card => {
+        const tags = (card.dataset.tags || '').split(' ');
+        const show = f === 'all' || tags.includes(f);
+        if (show) {
+          card.style.display = '';
+          requestAnimationFrame(() => {
+            card.style.opacity = '1'; card.style.transform = 'translateY(0)';
+          });
+        } else {
+          card.style.opacity = '0'; card.style.transform = 'translateY(8px)';
+          setTimeout(() => { card.style.display = 'none'; }, 250);
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
